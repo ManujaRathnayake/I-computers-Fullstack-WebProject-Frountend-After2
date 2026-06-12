@@ -1,32 +1,64 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import axios from "axios"; // 1. Curly braces අයින් කළා
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios"; 
 
+// 💡 වෙනස් කළ ස්ථානය: toast කියන එකත් මෙතනට එකතු කළා
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const navigate = useNavigate();
 
     function handleLogin() {
         console.log("Email:", email);
         console.log("Password:", password);
 
-        // 2. Axios Request එක handleLogin එක ඇතුලට ගත්තා
         axios.post(`${import.meta.env.VITE_API_URL}/users/login`, {
             email: email,
             password: password
         })
         .then((response) => {
-            console.log("Login successful:", response.data);
-            // මෙතනට සාර්ථකව login වුණාට පස්සේ වෙන්න ඕන දේ දාන්න (उदा. redirect)
+            console.log("Backend Response Data:", response.data);
+
+            if (response.data && response.data.token) {
+                localStorage.setItem("token", response.data.token);
+                
+               
+                toast.success("Login Successful! Welcome back.", {
+                    position: "top-center",
+                    autoClose: 2000
+                });
+
+                
+                setTimeout(() => {
+                    if (response.data.isAdmin === true) { 
+                        navigate("/admin");
+                    } else {
+                        navigate("/");
+                    }
+                }, 1500);
+
+            } else {
+                toast.error(response.data?.message || "Login failed.");
+            }
         })
         .catch((error) => {
-            console.error("Login error:", error);
+            console.error("Axios Error Object:", error);
+            const errorMsg = error.response?.data?.message || "Invalid password or email";
+            toast.error(errorMsg, {
+                position: "top-center"
+            });
         });
-    } // 3. Function එක කලින් වැහිලා තිබ්බ bracket එක මෙතනට ගත්තා
+    }
 
     return (
         <div className='w-full h-screen bg-[url("/myimage.jpg")] bg-center bg-cover bg-no-repeat flex items-center justify-center '>
+            
+            
+            <ToastContainer position="top-center" autoClose={3000} nonce="" />
+
             <div className="w-1/2 h-full"></div>
             
             <div className="w-1/2 h-full flex items-center justify-center border-2">

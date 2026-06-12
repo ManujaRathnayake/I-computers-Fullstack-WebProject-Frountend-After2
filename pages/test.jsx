@@ -1,37 +1,36 @@
 import { useState } from "react";
+import uploadMedia from "../utils/mediaupload";
 
-export default function Test(){
-    const [emotion, setEmotion] = useState("😀");
-   
+export default function TestPage() {
+   const [file, setFile] = useState(null);
+
+   async function handleUpload() {
+      if (!file) {
+         console.error("Please select a file first!");
+         return;
+      }
+
+      try {
+         // Fixed: uses the shared uploadMedia utility instead of duplicating Supabase logic
+         const publicUrl = await uploadMedia(file);
+         console.log("File uploaded successfully. Public URL:", publicUrl);
+      } catch (error) {
+         console.error("Error uploading file:", error.message);
+      }
+   }
+
    return (
-      <>
-         <div className="w-full h-screen bg-primary flex flex-col items-center justify-center ">
-            
-            {/* Emoji Box */}
-            <div className="w-[300px] h-[300px] bg-accent rounded-2xl flex items-center justify-center text-6xl">
-               {emotion}
-            </div>
-
-            {/* Buttons Box */}
-            <div className="w-[300px] flex flex-row justify-center  ">
-               <button onClick={
-                ()=>{
-                    setEmotion("😢");
-                }
-               } className="bg-secondary w-[70px] h-[30px] text-white border border-secondary">Sad</button>
-               <button onClick={
-                ()=>{
-                    setEmotion("😄");
-                }
-               } className="bg-secondary w-[70px] h-[30px] text-white border border-secondary">Happy</button>
-               <button onClick={
-                ()=>{
-                    setEmotion("😠");
-                }
-               } className="bg-secondary w-[70px] h-[30px] text-white border border-secondary">Angry</button>
-            </div>
-
-         </div>
-      </>
+      <div className="w-full h-screen flex justify-center items-center">
+         <input 
+            type="file" 
+            onChange={(e) => setFile(e.target.files[0])}   
+         />
+         <button 
+            onClick={handleUpload} 
+            className="bg-secondary text-primary px-4 py-2"
+         >
+            Upload
+         </button>
+      </div>
    );
 }
